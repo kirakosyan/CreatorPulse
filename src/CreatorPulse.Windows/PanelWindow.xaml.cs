@@ -59,8 +59,10 @@ public sealed partial class PanelWindow : Window
         Subscribers.Click += (_, _) => Select(settings with { Metric = Metric.Subscribers });
         Views.Click += (_, _) => Select(settings with { Metric = Metric.Views });
         Hours.Click += (_, _) => Select(settings with { Metric = Metric.Hours });
-        Pin.Click += (_, _) => SetPinned(Pin.IsChecked == true);
-        Compact.Click += (_, _) => SetCompact(Compact.IsChecked == true);
+        Pin.Checked += (_, _) => SetPinned(true);
+        Pin.Unchecked += (_, _) => SetPinned(false);
+        Compact.Checked += (_, _) => SetCompact(true);
+        Compact.Unchecked += (_, _) => SetCompact(false);
         Theme.SelectionChanged += (_, _) => ApplyTheme((PanelTheme)Theme.SelectedIndex);
         Alpha.ValueChanged += (_, args) => ApplyOpacity((int)args.NewValue);
         Reset.Click += (_, _) => ResetPosition();
@@ -68,8 +70,8 @@ public sealed partial class PanelWindow : Window
         Shortcut(VirtualKey.Number1, () => Select(settings with { Metric = Metric.Subscribers }));
         Shortcut(VirtualKey.Number2, () => Select(settings with { Metric = Metric.Views }));
         Shortcut(VirtualKey.Number3, () => Select(settings with { Metric = Metric.Hours }));
-        Shortcut(VirtualKey.T, () => SetPinned(!settings.AlwaysOnTop));
-        Shortcut(VirtualKey.M, () => SetCompact(!settings.Compact));
+        Shortcut(VirtualKey.T, () => Pin.IsChecked = !settings.AlwaysOnTop);
+        Shortcut(VirtualKey.M, () => Compact.IsChecked = !settings.Compact);
         Shortcut(VirtualKey.Number0, ResetPosition);
 
         App.TraceStartup("Applying preferences");
@@ -123,7 +125,6 @@ public sealed partial class PanelWindow : Window
 
     private void SetPinned(bool pinned)
     {
-        Pin.IsChecked = pinned;
         host.Pinned = pinned;
         settings = settings with { AlwaysOnTop = pinned };
     }
@@ -135,7 +136,6 @@ public sealed partial class PanelWindow : Window
 
         var placement = host.Current;
         var height = compact ? null : settings.ExpandedHeight;
-        Compact.IsChecked = compact;
         Select(settings with { Compact = compact, ExpandedHeight = compact ? placement.Bounds.Height : null });
         host.ResizeForMode(placement, compact, height);
     }

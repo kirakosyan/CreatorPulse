@@ -55,24 +55,41 @@ internal sealed class PanelHost : IDisposable
     public void Place(Placement? saved, bool isCompact)
     {
         compact = isCompact;
-        var display = DisplayArea.FindAll().FirstOrDefault(d => d.DisplayId.Value == saved?.DisplayId)
-            ?? DisplayArea.Primary;
+        var display = FindDisplay(saved?.DisplayId);
         var bounds = display.OuterBounds;
         var work = display.WorkArea;
         // WorkArea's origin is relative to its display, even on monitors left of the primary.
         var area = new Placement(display.DisplayId.Value,
             new(bounds.X + work.X, bounds.Y + work.Y, work.Width, work.Height));
         var target = PanelLayout.Fit(saved, area, compact, Scale);
-        SetMinimumSize();
+        SetMinimumSize(display);
         window.MoveAndResize(new RectInt32(target.X, target.Y, target.Width, target.Height));
         lastNormal = Current;
     }
 
-    private void SetMinimumSize()
+    private static DisplayArea FindDisplay(ulong? id)
+    {
+        var primary = DisplayArea.Primary;
+        if (id is null || id == primary.DisplayId.Value)
+            return primary;
+
+        // Some WinRT vector views support indexed access but not the IEnumerable projection.
+        var displays = DisplayArea.FindAll();
+        for (var i = 0; i < displays.Count; i++)
+        {
+            var display = displays[i];
+            if (display.DisplayId.Value == id)
+                return display;
+        }
+        return primary;
+    }
+
+    private void SetMinimumSize(DisplayArea display)
     {
         var scale = Scale;
-        presenter.PreferredMinimumWidth = PanelLayout.MinimumWidth(scale);
-        presenter.PreferredMinimumHeight = PanelLayout.MinimumHeight(compact, scale);
+        var work = display.WorkArea;
+        presenter.PreferredMinimumWidth = Math.Min(PanelLayout.MinimumWidth(scale), work.Width);
+        presenter.PreferredMinimumHeight = Math.Min(PanelLayout.MinimumHeight(compact, scale), work.Height);
     }
 
     private void OnWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
@@ -83,7 +100,7 @@ internal sealed class PanelHost : IDisposable
         bool changedMonitor = current.DisplayId != lastNormal?.DisplayId;
         lastNormal = current;
         if (changedMonitor)
-            SetMinimumSize();
+            SetMinimumSize(DisplayArea.GetFromWindowId(window.Id, DisplayAreaFallback.Primary));
     }
 
     private void RecheckDisplays()
