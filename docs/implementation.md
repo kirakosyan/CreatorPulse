@@ -2,7 +2,11 @@
 
 ## Milestone 1 · Offline analytics and preview
 
-**Goal** — Prove that every platform will display the same numbers, dates and leading video before adding platform dependencies. This is the first Codex task.
+**Implemented.** The [shared library](../src/CreatorPulse.Core), [console preview](../src/CreatorPulse.Preview) and [tests](../tests/CreatorPulse.Core.Tests) run on .NET 10. The next task is milestone 2, the Windows preview.
+
+`ChannelReport.Parse` accepts schema version 1. It requires an explicit `days` value for each period, accepts a subset of the four periods and checks that each supplied window fits between `lifetimeStart` and `reportedThrough`. Omit `previous` or set it to null when comparison data is unavailable. Duplicate periods, negative counts and a lifetime comparison are invalid.
+
+`SnapshotBuilder` takes a `TimeProvider`. The clock determines sync age only. The snapshot uses inclusive reporting dates, expresses relative changes as percentages (12.6 represents +12.6%) and leaves rounding to the display. An unavailable value stays null.
 
 ### Deliverables
 
@@ -29,7 +33,7 @@ For every row the current subscriber count is **8,420**. In the 28-day row, swit
 
 ### Verification
 
-Run these commands from the repository root after scaffolding. They describe the intended interface for milestone 1.
+Run these commands from the repository root.
 
 ```sh
 dotnet restore CreatorPulse.slnx
