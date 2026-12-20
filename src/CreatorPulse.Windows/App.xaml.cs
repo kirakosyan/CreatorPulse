@@ -8,7 +8,26 @@ public partial class App : Application
 {
     private Window? window;
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        if (Environment.GetEnvironmentVariable("CREATORPULSE_SMOKE_TEST") == "1")
+        {
+            UnhandledException += (_, args) => TraceStartup(args.Exception.ToString());
+            AppDomain.CurrentDomain.UnhandledException += (_, args) => TraceStartup(args.ExceptionObject.ToString() ?? "Unhandled");
+        }
+        TraceStartup("Initializing XAML resources");
+        InitializeComponent();
+    }
+
+    // Native WinExe failures otherwise reach the desktop smoke test only as an HRESULT.
+    internal static void TraceStartup(string message)
+    {
+        if (Environment.GetEnvironmentVariable("CREATORPULSE_SMOKE_TEST") == "1")
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"CreatorPulse-{Environment.ProcessId}.log");
+            File.AppendAllText(path, message + Environment.NewLine);
+        }
+    }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
@@ -19,6 +38,7 @@ public partial class App : Application
             if (!report.IsSample)
                 throw new InvalidDataException("This preview accepts sample data only.");
 
+            TraceStartup("Creating the panel");
             window = new PanelWindow(report);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
@@ -35,6 +55,14 @@ public partial class App : Application
             };
         }
 
+        catch (Exception ex)
+        {
+            TraceStartup(ex.ToString());
+            throw;
+        }
+
+        TraceStartup("Activating the window");
         window.Activate();
+        TraceStartup("Activated");
     }
 }

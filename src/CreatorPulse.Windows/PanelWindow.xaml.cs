@@ -23,10 +23,14 @@ public sealed partial class PanelWindow : Window
     public PanelWindow(ChannelReport report)
     {
         this.report = report;
+        App.TraceStartup("Loading panel XAML");
         InitializeComponent();
+        App.TraceStartup("Setting up the title bar");
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
+        App.TraceStartup("Connecting to the display");
         host = new PanelHost(this);
+        App.TraceStartup("Configuring controls");
 
         var periods = report.Periods;
         if (!periods.Any(p => p.Days == settings.Days))
@@ -67,10 +71,12 @@ public sealed partial class PanelWindow : Window
         Shortcut(VirtualKey.M, () => SetCompact(!settings.Compact));
         Shortcut(VirtualKey.Number0, ResetPosition);
 
+        App.TraceStartup("Applying preferences");
         ApplyTheme(settings.Theme);
         SetPinned(settings.AlwaysOnTop);
         host.Place(settings.Placement, settings.Compact);
         ApplyOpacity(settings.Opacity);
+        App.TraceStartup("Rendering metrics");
         Select(settings);
         AppWindow.Closing += (_, _) => Save();
         Closed += (_, _) => host.Dispose();

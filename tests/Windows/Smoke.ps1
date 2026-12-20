@@ -35,6 +35,7 @@ function Find-PanelControl([string] $id) {
 }
 
 function Start-Panel {
+    $env:CREATORPULSE_SMOKE_TEST = "1"
     $script:app = Start-Process -FilePath $AppPath -WorkingDirectory $env:TEMP -PassThru
     Wait-PanelState 'window startup' { $app.MainWindowHandle -ne [IntPtr]::Zero }
     $script:handle = $app.MainWindowHandle
@@ -94,6 +95,12 @@ try {
     [System.Windows.Forms.SendKeys]::SendWait('^1')
     Wait-PanelState 'Ctrl+1 selects subscribers' { (Find-PanelControl 'Video').Current.Name -eq 'The Last Signal' }
     Close-Panel
+} catch {
+    $log = Join-Path $env:TEMP "CreatorPulse-$($app.Id).log"
+    if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | Write-Host }
+    Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-2)} -ErrorAction SilentlyContinue |
+        Where-Object { $_.Message -match 'CreatorPulse.Windows' } | Select-Object -First 3 -ExpandProperty Message | Write-Host
+    throw
 } finally {
     if ($app -and !$app.HasExited) { $app.Kill() }
     if (Test-Path -LiteralPath $settings) { Remove-Item -LiteralPath $settings }

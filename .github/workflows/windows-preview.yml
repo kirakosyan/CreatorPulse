@@ -26,3 +26,10 @@ jobs:
       - name: Exercise the desktop panel
         shell: powershell
         run: ./tests/Windows/Smoke.ps1 -AppPath ./artifacts/windows/CreatorPulse.Windows.exe
+      - name: Save the tested preview
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: CreatorPulse-win-x64
+          path: artifacts/windows/
+          retention-days: 7
+          if-no-files-found: error
