@@ -1,0 +1,20 @@
+<UserControl
+    x:Class="CreatorPulse.WinUI.MetricTile"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid RowSpacing="6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="3" />
+        </Grid.RowDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="2,4">
+            <TextBlock x:Name="Label" TextAlignment="Center" Foreground="{ThemeResource SecondaryInk}" />
+            <TextBlock x:Name="Total" TextAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <Grid x:Name="Change">
+                <TextBlock x:Name="Gain" TextAlignment="Center" Foreground="{ThemeResource GainInk}" />
+                <TextBlock x:Name="Loss" TextAlignment="Center" Foreground="{ThemeResource LossInk}" />
+            </Grid>
+        </StackPanel>
+        <Border x:Name="Selection" Grid.Row="1" Margin="14,0" CornerRadius="2" Background="{ThemeResource PulseAccent}" />
+    </Grid>
+</UserControl>

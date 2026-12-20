@@ -2,7 +2,7 @@
 
 ## Milestone 1 · Offline analytics and preview
 
-**Implemented.** The [shared library](../src/CreatorPulse.Core), [console preview](../src/CreatorPulse.Preview) and [tests](../tests/CreatorPulse.Core.Tests) run on .NET 10. The next task is milestone 2, the Windows preview.
+**Implemented.** The [shared library](../src/CreatorPulse.Core), [console preview](../src/CreatorPulse.Preview) and [tests](../tests/CreatorPulse.Core.Tests) run on .NET 10.
 
 `ChannelReport.Parse` accepts schema version 1. It requires an explicit `days` value for each period, accepts a subset of the four periods and checks that each supplied window fits between `lifetimeStart` and `reportedThrough`. Omit `previous` or set it to null when comparison data is unavailable. Duplicate periods, negative counts and a lifetime comparison are invalid.
 
@@ -45,11 +45,46 @@ dotnet run --project src/CreatorPulse.Preview --no-build -- --period lifetime --
 
 Cover all 12 period and metric combinations. Include a zero previous value, a missing metric, a hidden subscriber count, fractional hours, net loss, a missing leader, malformed input and a Pacific daylight-saving boundary. Verify that a fixed clock advancing across midnight does not change a report's end date. Comparing a zero current value to a positive baseline returns −100.0%.
 
+## Milestone 2 · Windows preview
+
+The [WinUI 3 app](../src/CreatorPulse.Windows) loads the same local fixture and uses the same metric formatting as the console. The desktop project targets x64 Windows and stays outside `CreatorPulse.slnx`. The [settings and placement code](../src/CreatorPulse.Desktop) and its [tests](../tests/CreatorPulse.Desktop.Tests) run on any .NET 10 build host.
+
+### Build and run on Windows
+
+Use an x64 Windows machine with the .NET 10 SDK. From the repository root, run
+
+```powershell
+dotnet test CreatorPulse.slnx --configuration Release
+dotnet publish src/CreatorPulse.Windows --configuration Release --output artifacts/windows
+.\artifacts\windows\CreatorPulse.Windows.exe
+```
+
+Keep the published directory together, including `samples\channel.json`. This is an unpackaged, self-contained preview. No store registration, signing certificate or Google account is required.
+
+### Desktop verification
+
+After publishing, run the same [smoke test](../tests/Windows/Smoke.ps1) as the [Windows workflow](../.github/workflows/windows-preview.yml) from an interactive Windows desktop. Leave the test panel in the foreground while it runs.
+
+```powershell
+powershell.exe -NoProfile -File .\tests\Windows\Smoke.ps1 -AppPath .\artifacts\windows\CreatorPulse.Windows.exe -PreviewDirectory artifacts/screens
+```
+
+The test launches the app twice with a shared temporary settings directory. It checks metric switching, resizing, pinning, opacity and recovery after a simulated monitor disconnect. It reads the panel's DPI to compare physical window sizes with saved bounds. At 200% scaling the resized panel measures 1280 × 810 pixels, shrinks to 448 pixels high in compact mode and returns to 810 pixels after restart and expansion.
+
+The [Windows test helper](../tests/Windows/PanelTest.cs) sends key messages to the panel's focused input window. The test checks focus after Tab and Shift+Tab and verifies the selected metrics after Space and Ctrl+1 through Ctrl+3. Physical keyboard input remains part of the desktop checks below.
+
+Repeat these checks on a physical desktop before release.
+
+1. Drag the panel between monitors with different scaling. Resize from the corners. Verify that values, report date, actions and native caption buttons remain reachable.
+2. Select a period, change the metric and pin the panel above another application. Toggle compact mode twice and confirm the previous height returns.
+3. Use Tab, Shift+Tab, Space and Ctrl+1 through Ctrl+3. Try a screen reader, large text and a high-contrast theme. Check the focus indicator, selected metric and full numeric values.
+4. Change opacity and theme, close the app and reopen it. Verify the selected period, metric, pin, position and size. Use Ctrl+0 to recenter.
+5. Disconnect the secondary monitor with the panel open on it. Repeat with the app closed and then reopen. Verify the panel fits on the remaining display.
+
 ## Next milestones
 
 | Milestone | Scope | Exit test |
 | --- | --- | --- |
-| 2 · Windows preview | Build the movable panel from the shared sample, period picker, metric actions, themes and a compact view. | Verify resize, keyboard navigation, opacity, restart and monitor removal on Windows. |
 | 3 · Real reports | Add public lookup, read-only owner consent, Data and Analytics adapters, on-device cache and refresh coordination. | Compare the same closed period with Studio. Exercise offline mode, revoked access and account switching with test doubles first. |
 | 4 · Android | Add the companion configuration flow, resizable native widget, refresh work and per-instance storage. | Pin two widgets with different periods. Verify process death, reboot, refresh and removal. |
 | 5 · iPhone | Add the SwiftUI extension, App Group snapshots, timelines and Lock Screen option. | On a signed device, verify updates, deep links, privacy and removal of data after disconnect. |

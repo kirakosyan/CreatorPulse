@@ -1,0 +1,43 @@
+name: Windows preview
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Test the portable solution
+        run: dotnet test CreatorPulse.slnx --configuration Release
+      - name: Publish the x64 desktop app
+        run: dotnet publish src/CreatorPulse.Windows --configuration Release --output artifacts/windows
+      - name: Exercise the desktop panel
+        shell: powershell
+        run: ./tests/Windows/Smoke.ps1 -AppPath ./artifacts/windows/CreatorPulse.Windows.exe -PreviewDirectory artifacts/screens
+      - name: Save panel screenshots
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Panel-screenshots
+          path: artifacts/screens/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Save the tested preview
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: CreatorPulse-win-x64
+          path: artifacts/windows/
+          retention-days: 7
+          if-no-files-found: error

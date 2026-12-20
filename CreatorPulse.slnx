@@ -1,9 +1,11 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/CreatorPulse.Core/CreatorPulse.Core.csproj" />
+    <Project Path="src/CreatorPulse.Desktop/CreatorPulse.Desktop.csproj" />
     <Project Path="src/CreatorPulse.Preview/CreatorPulse.Preview.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CreatorPulse.Core.Tests/CreatorPulse.Core.Tests.csproj" />
+    <Project Path="tests/CreatorPulse.Desktop.Tests/CreatorPulse.Desktop.Tests.csproj" />
   </Folder>
 </Solution>
