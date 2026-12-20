@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="450" viewBox="0 0 920 450" role="img" aria-labelledby="title desc">
+  <title id="title">CreatorPulse standard widget with fictional data</title>
+  <desc id="desc">Midnight Reads has 8,420 current subscribers. In the 28 days through December 17 it had 36,814 views, 9,684 hours watched and a net gain of 346 subscribers. The Last Signal led with 3,416 hours.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" x2=".2" y1="0" y2="1">
+      <stop stop-color="#191e43"/><stop offset=".6" stop-color="#706499"/><stop offset="1" stop-color="#ffb074"/>
+    </linearGradient>
+    <linearGradient id="avatar" x1=".15" x2=".78" y1="0" y2="1">
+      <stop stop-color="#fc764f"/><stop offset="1" stop-color="#e72a52"/>
+    </linearGradient>
+    <clipPath id="cover"><rect x="52" y="284" width="152" height="86" rx="12"/></clipPath>
+  </defs>
+  <rect x="2" y="2" width="916" height="446" rx="42" fill="#161921" stroke="#313644" stroke-width="2"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#fafaff">
+    <circle cx="83" cy="75" r="32" fill="url(#avatar)"/>
+    <path d="M65 72v6m6-11v16m6-24v32m6-23v14m6-19v24m6-20v16m6-11v6" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+    <text x="132" y="72" font-size="29" font-weight="bold">Midnight Reads</text>
+    <text x="133" y="99" font-size="18" fill="#b7bdce">YouTube · Sample data</text>
+    <rect x="658" y="46" width="210" height="56" rx="28" fill="#2c313e"/>
+    <text x="686" y="81" font-size="21">Last 28 days</text>
+    <path d="M828 71l7 7 7-7" fill="none" stroke="#d5d9e2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <g text-anchor="middle">
+      <g fill="#c5cada" font-size="21">
+        <text x="176" y="152">Subscribers</text><text x="460" y="152">Views</text><text x="744" y="152" fill="white" font-weight="bold">Watch hours</text>
+      </g>
+      <g font-size="45" font-weight="bold" letter-spacing="-1.5">
+        <text x="176" y="205">8,420</text><text x="460" y="205">36,814</text><text x="744" y="205">9,684</text>
+      </g>
+      <g font-size="20" fill="#69ddb0">
+        <text x="176" y="237">+346 net</text><text x="460" y="237">+12.6%</text><text x="744" y="237">+18.2%</text>
+      </g>
+    </g>
+    <path d="M52 260H868" stroke="#3b404c" stroke-width="2"/>
+    <rect x="634" y="257" width="220" height="5" rx="2.5" fill="#ff5970"/>
+    <g clip-path="url(#cover)">
+      <rect x="52" y="284" width="152" height="86" fill="url(#sky)"/>
+      <path d="M73 300h2m29-6h2m19 12h2m14-9h2m39 5h2m-58 19h2m-66-12h2" stroke="#f7ebd2" stroke-width="2"/>
+      <circle cx="94" cy="320" r="18" fill="#ffe5b0"/>
+      <path d="M52 326l23 11 16-7 24 13 21-9 16 2 23-15 31 17v36H52z" fill="#393859"/>
+      <path d="M52 335l25 12 21 6 16 2 19-8 25-9 13 5 16-2 19-9v44H52z" fill="#13172d"/>
+      <path d="M154 340l5-34 5 34m-12-24h14" stroke="#13172d" stroke-width="2.5" fill="none"/>
+      <circle cx="159" cy="305" r="2.3" fill="#ff846d"/>
+    </g>
+    <text x="228" y="316" font-size="19" fill="#b7bdce">Most watch time</text>
+    <text x="228" y="351" font-size="26" font-weight="bold">The Last Signal</text>
+    <text x="868" y="340" font-size="26" text-anchor="end" font-weight="bold">3,416 h</text>
+    <g font-size="18" fill="#b7bdce">
+      <text x="52" y="413">Through 17 Dec</text>
+      <text x="868" y="413" text-anchor="end">Percentages vs previous 28 days</text>
+    </g>
+  </g>
+</svg>

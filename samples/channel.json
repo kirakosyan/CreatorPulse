@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "isSample": true,
+  "channelId": "demo-midnight-reads",
+  "channelName": "Midnight Reads",
+  "subscriberCount": 8420,
+  "syncedAtUtc": "2026-12-20T09:15:00Z",
+  "reportedThrough": "2026-12-17",
+  "lifetimeStart": "2024-01-01",
+  "periods": [
+    {
+      "days": 7,
+      "views": 9318,
+      "estimatedMinutesWatched": 169020,
+      "subscribersGained": 95,
+      "subscribersLost": 14,
+      "previous": { "views": 9626, "estimatedMinutesWatched": 157800 },
+      "leaders": {
+        "subscribers": { "title": "The Last Signal", "subscribersGained": 46 },
+        "views": { "title": "White Horizon", "views": 3508 },
+        "hours": { "title": "White Horizon", "estimatedMinutesWatched": 59040 }
+      }
+    },
+    {
+      "days": 28,
+      "views": 36814,
+      "estimatedMinutesWatched": 581040,
+      "subscribersGained": 392,
+      "subscribersLost": 46,
+      "previous": { "views": 32695, "estimatedMinutesWatched": 491580 },
+      "leaders": {
+        "subscribers": { "title": "White Horizon", "subscribersGained": 142 },
+        "views": { "title": "Driftwood", "views": 12860 },
+        "hours": { "title": "The Last Signal", "estimatedMinutesWatched": 204960 }
+      }
+    },
+    {
+      "days": 90,
+      "views": 102745,
+      "estimatedMinutesWatched": 1521600,
+      "subscribersGained": 1051,
+      "subscribersLost": 134,
+      "previous": { "views": 84633, "estimatedMinutesWatched": 1385820 },
+      "leaders": {
+        "subscribers": { "title": "Driftwood", "subscribersGained": 288 },
+        "views": { "title": "Driftwood", "views": 28118 },
+        "hours": { "title": "West of Dawn", "estimatedMinutesWatched": 475440 }
+      }
+    },
+    {
+      "days": null,
+      "views": 806245,
+      "estimatedMinutesWatched": 10617000,
+      "subscribersGained": null,
+      "subscribersLost": null,
+      "previous": null,
+      "leaders": {
+        "subscribers": { "title": "West of Dawn", "subscribersGained": 1742 },
+        "views": { "title": "The Last Signal", "views": 180418 },
+        "hours": { "title": "Driftwood", "estimatedMinutesWatched": 2565000 }
+      }
+    }
+  ]
+}
