@@ -63,7 +63,15 @@ Keep the published directory together, including `samples\channel.json`. This is
 
 ### Desktop verification
 
-The [Windows workflow](../.github/workflows/windows-preview.yml) builds the application on a Windows runner. Its [smoke test](../tests/Windows/Smoke.ps1) launches the published app twice on a clean profile, checks metric switching, resizing, pinning, opacity and keyboard input, and simulates a disconnected display by invalidating the saved monitor. The portable tests cover negative screen coordinates, reduced work areas, scaling and unreadable settings.
+After publishing, run the same [smoke test](../tests/Windows/Smoke.ps1) as the [Windows workflow](../.github/workflows/windows-preview.yml) from an interactive Windows desktop. Leave the test panel in the foreground while it runs.
+
+```powershell
+powershell.exe -NoProfile -File .\tests\Windows\Smoke.ps1 -AppPath .\artifacts\windows\CreatorPulse.Windows.exe -PreviewDirectory artifacts/screens
+```
+
+The test launches the app twice with a shared temporary settings directory. It checks metric switching, resizing, pinning, opacity and recovery after a simulated monitor disconnect. It reads the panel's DPI to compare physical window sizes with saved bounds. At 200% scaling the resized panel measures 1280 × 810 pixels, shrinks to 448 pixels high in compact mode and returns to 810 pixels after restart and expansion.
+
+The [Windows test helper](../tests/Windows/PanelTest.cs) sends key messages to the panel's focused input window. The test checks focus after Tab and Shift+Tab and verifies the selected metrics after Space and Ctrl+1 through Ctrl+3. Physical keyboard input remains part of the desktop checks below.
 
 Repeat these checks on a physical desktop before release.
 

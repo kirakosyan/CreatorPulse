@@ -11,9 +11,10 @@ namespace CreatorPulse.WinUI;
 
 public sealed partial class PanelWindow : Window
 {
-    private static readonly string SettingsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "CreatorPulse", "windows-preview.json");
+    private static readonly string SettingsPath = App.IsSmokeTest
+        ? Path.Combine(Environment.CurrentDirectory, "windows-preview.json")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "CreatorPulse", "windows-preview.json");
 
     private readonly SnapshotBuilder snapshots = new(TimeProvider.System);
     private readonly ChannelReport report;

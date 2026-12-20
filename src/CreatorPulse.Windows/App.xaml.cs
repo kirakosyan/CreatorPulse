@@ -7,10 +7,11 @@ namespace CreatorPulse.WinUI;
 public partial class App : Application
 {
     private Window? window;
+    internal static bool IsSmokeTest { get; } = Environment.GetEnvironmentVariable("CREATORPULSE_SMOKE_TEST") == "1";
 
     public App()
     {
-        if (Environment.GetEnvironmentVariable("CREATORPULSE_SMOKE_TEST") == "1")
+        if (IsSmokeTest)
         {
             DebugSettings.IsXamlResourceReferenceTracingEnabled = true;
             DebugSettings.XamlResourceReferenceFailed += (_, args) => TraceStartup(args.Message);
@@ -24,7 +25,7 @@ public partial class App : Application
     // Native WinExe failures otherwise reach the desktop smoke test only as an HRESULT.
     internal static void TraceStartup(string message)
     {
-        if (Environment.GetEnvironmentVariable("CREATORPULSE_SMOKE_TEST") == "1")
+        if (IsSmokeTest)
         {
             var path = Path.Combine(Path.GetTempPath(), $"CreatorPulse-{Environment.ProcessId}.log");
             File.AppendAllText(path, message + Environment.NewLine);

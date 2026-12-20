@@ -57,4 +57,24 @@ public class PanelLayoutTests
         var saved = new Placement(1, new(145, 270, 560, PanelLayout.DefaultHeight(true, 1)));
         Assert.Equal(new Bounds(145, 270, 560, 224), PanelLayout.Fit(saved, Primary, true, 1));
     }
+
+    [Theory]
+    [InlineData(1.00, 640, 405, 224)]
+    [InlineData(1.25, 800, 506, 280)]
+    [InlineData(1.50, 960, 608, 336)]
+    [InlineData(2.00, 1280, 810, 448)]
+    public void MonitorFallbackPreservesPhysicalPanelSizes(double scale, int width, int expandedHeight, int compactHeight)
+    {
+        var resized = new Bounds(-50000, 0, PanelLayout.Pixels(640, scale), PanelLayout.Pixels(405, scale));
+        var saved = new Placement(2, resized with { Height = PanelLayout.DefaultHeight(true, scale) });
+
+        var compact = PanelLayout.Fit(saved, Primary, true, scale);
+        Assert.Equal(width, compact.Width);
+        Assert.Equal(compactHeight, compact.Height);
+
+        var restored = new Placement(Primary.DisplayId, compact with { Height = resized.Height });
+        var expanded = PanelLayout.Fit(restored, Primary, false, scale);
+        Assert.Equal(width, expanded.Width);
+        Assert.Equal(expandedHeight, expanded.Height);
+    }
 }
