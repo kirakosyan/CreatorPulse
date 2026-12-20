@@ -1,0 +1,43 @@
+# .NET and IDE files
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+TestResults/
+artifacts/
+*.binlog
+*.trx
+
+# Local credentials and signing
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Local.json
+client_secret*.json
+credentials*.json
+google-services.json
+GoogleService-Info.plist
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+*.p8
+*.pem
+
+# Local snapshots and device builds
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.msix
+*.aab
+*.apk
+*.ipa
+DerivedData/
+.DS_Store
+Thumbs.db
