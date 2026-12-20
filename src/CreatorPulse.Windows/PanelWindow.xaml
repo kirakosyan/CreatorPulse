@@ -71,6 +71,7 @@
                                     <TextBlock x:Name="ReportDetails" TextWrapping="Wrap" />
                                     <TextBlock Text="A dash means a value is missing or the previous total was zero."
                                                TextWrapping="Wrap" Foreground="{ThemeResource SecondaryInk}" />
+                                    <HyperlinkButton Content="Open YouTube Studio" NavigateUri="https://studio.youtube.com/" />
                                 </StackPanel>
                             </Flyout>
                         </Button.Flyout>

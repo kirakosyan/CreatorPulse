@@ -16,7 +16,7 @@ To build on x64 Windows with the [.NET 10 SDK](https://dotnet.microsoft.com/down
 dotnet run --project src/CreatorPulse.Windows
 ```
 
-Drag the title bar to move the panel or pull an edge to resize. Choose **7 days**, **28 days**, **90 days** or **Lifetime**. Select a metric to change the leading video. Select the channel name for report dates and the local sync time.
+Drag the title bar to move the panel or pull an edge to resize. Choose **7 days**, **28 days**, **90 days** or **Lifetime**. Select a metric to change the leading video. Select the channel name for report dates, the local sync time and a link to open YouTube Studio in your browser.
 
 | Control | Keyboard |
 | --- | --- |

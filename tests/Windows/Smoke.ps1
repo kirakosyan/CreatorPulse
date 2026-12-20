@@ -39,8 +39,13 @@ function Find-PanelControl([string] $id) {
 }
 
 function Start-Panel {
-    $env:CREATORPULSE_SMOKE_TEST = "1"
-    $script:app = Start-Process -FilePath $AppPath -WorkingDirectory $env:TEMP -PassThru
+    $previous = $env:CREATORPULSE_SMOKE_TEST
+    try {
+        $env:CREATORPULSE_SMOKE_TEST = "1"
+        $script:app = Start-Process -FilePath $AppPath -WorkingDirectory $env:TEMP -PassThru
+    } finally {
+        $env:CREATORPULSE_SMOKE_TEST = $previous
+    }
     Wait-PanelState 'window startup' { $app.MainWindowHandle -ne [IntPtr]::Zero }
     $script:handle = $app.MainWindowHandle
     $script:root = [AutomationElement]::FromHandle($handle)
@@ -49,7 +54,16 @@ function Start-Panel {
 
 # Print just the application window. Never capture the desktop or other windows.
 function Save-PanelPreview([string] $name) {
+    Wait-PanelState "$name report date visible below the metrics" {
+        $footer = Find-PanelControl 'Through'
+        $metrics = (Find-PanelControl 'Hours').Current.BoundingRectangle
+        $date = $footer.Current.BoundingRectangle
+        !$footer.Current.IsOffscreen -and $date.Height -gt 0 -and $metrics.Height -gt 0 -and
+            $date.Top -ge $metrics.Bottom -and $date.Bottom -le $root.Current.BoundingRectangle.Bottom
+    }
     if (!$PreviewDirectory) { return }
+    # The compositor can still be showing the previous frame after UI Automation sees the new layout.
+    Start-Sleep -Milliseconds 500
     $null = New-Item -ItemType Directory -Path $PreviewDirectory -Force
     $bounds = $root.Current.BoundingRectangle
     $bitmap = [System.Drawing.Bitmap]::new([int]$bounds.Width, [int]$bounds.Height, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
@@ -58,10 +72,9 @@ function Save-PanelPreview([string] $name) {
         $dc = $graphics.GetHdc()
         try { $printed = [PanelTest]::PrintWindow($handle, $dc, 2) }
         finally { $graphics.ReleaseHdc($dc) }
-        if ($printed) {
-            $path = Join-Path (Resolve-Path $PreviewDirectory) "$name.png"
-            $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
-        }
+        if (!$printed) { throw "Could not capture $name." }
+        $path = Join-Path (Resolve-Path $PreviewDirectory) "$name.png"
+        $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
     } finally {
         $graphics.Dispose()
         $bitmap.Dispose()
@@ -119,6 +132,10 @@ try {
     Wait-PanelState 'restored expanded height' { $root.Current.BoundingRectangle.Height -ge 380 }
     (Find-PanelControl 'Views').SetFocus()
     Wait-PanelState 'keyboard focus' { [PanelTest]::GetForegroundWindow() -eq $handle }
+    [System.Windows.Forms.SendKeys]::SendWait('{TAB}')
+    Wait-PanelState 'Tab moves from views to watch hours' { (Find-PanelControl 'Hours').Current.HasKeyboardFocus }
+    [System.Windows.Forms.SendKeys]::SendWait(' ')
+    Wait-PanelState 'Space selects watch hours' { (Find-PanelControl 'Contribution').Current.Name -eq '984 h' }
     [System.Windows.Forms.SendKeys]::SendWait('^1')
     Wait-PanelState 'Ctrl+1 selects subscribers' { (Find-PanelControl 'Video').Current.Name -eq 'The Last Signal' }
     Save-PanelPreview 'Light'

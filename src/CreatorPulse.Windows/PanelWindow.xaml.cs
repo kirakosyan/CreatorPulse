@@ -117,6 +117,7 @@ public sealed partial class PanelWindow : Window
 
         Through.Text = $"Through {snapshot.Window.End:d}";
         Comparison.Text = next.Days is null ? $"Since {snapshot.Window.Start:d}"
+            : next.Compact ? ""
             : snapshot.PreviousWindow is null ? "No comparison" : $"vs previous {next.Days} days";
         ReportDetails.Text = $"{report.ChannelName}\n{snapshot.Window.Start:d} – {snapshot.Window.End:d} (Pacific)\n"
             + (snapshot.PreviousWindow is { } previous ? $"Compared with {previous.Start:d} – {previous.End:d}\n" : "")
