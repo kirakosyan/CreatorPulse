@@ -12,6 +12,8 @@
     <PlatformTarget>x64</PlatformTarget>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
+    <!-- Use the same loose XBF layout in Debug and Release for unpackaged launches. -->
+    <DisableEmbeddedXbf>true</DisableEmbeddedXbf>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
@@ -19,4 +21,10 @@
     <ProjectReference Include="../CreatorPulse.Desktop/CreatorPulse.Desktop.csproj" />
     <None Include="../../samples/channel.json" Link="samples/channel.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="PublishPanelResources" AfterTargets="Publish">
+    <ItemGroup>
+      <PanelResource Include="$(TargetDir)*.xbf;$(TargetDir)$(ProjectPriFileName)" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PanelResource)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

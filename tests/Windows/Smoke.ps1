@@ -16,6 +16,9 @@ public static class PanelTest {
 }
 '@
 
+Get-ChildItem (Split-Path $AppPath) -File | Where-Object { $_.Extension -in '.xbf', '.pri' } |
+    ForEach-Object { Write-Host "Resource $($_.Name) $($_.Length) bytes" }
+
 $settings = Join-Path $env:LOCALAPPDATA 'CreatorPulse\windows-preview.json'
 if (Test-Path -LiteralPath $settings) { throw "The smoke test needs a clean preview profile." }
 
