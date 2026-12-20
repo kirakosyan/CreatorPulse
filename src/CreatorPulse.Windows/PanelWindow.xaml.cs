@@ -26,6 +26,7 @@ public sealed partial class PanelWindow : Window
         App.TraceStartup("Loading panel XAML");
         InitializeComponent();
         App.TraceStartup("Setting up the title bar");
+        Title = "CreatorPulse";
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
         App.TraceStartup("Connecting to the display");

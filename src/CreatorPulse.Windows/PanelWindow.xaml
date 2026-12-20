@@ -2,8 +2,7 @@
     x:Class="CreatorPulse.WinUI.PanelWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:CreatorPulse.WinUI"
-    Title="CreatorPulse">
+    xmlns:local="using:CreatorPulse.WinUI">
     <Grid x:Name="Root" Background="{ThemeResource PanelSurface}">
         <Grid.Resources>
             <Style x:Key="MetricButton" TargetType="Button">

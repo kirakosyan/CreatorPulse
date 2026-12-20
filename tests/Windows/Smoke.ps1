@@ -1,13 +1,14 @@
 # Runs on a fresh Windows desktop. Verify the real app, including its second launch.
 using namespace System.Windows.Automation
 
-param([Parameter(Mandatory)][string] $AppPath)
+param([Parameter(Mandatory)][string] $AppPath, [string] $PreviewDirectory)
 $ErrorActionPreference = "Stop"
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms, System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class PanelTest {
+    [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
     [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int height, bool paint);
     [DllImport("user32.dll")] public static extern int GetWindowLongW(IntPtr h, int index);
     [DllImport("user32.dll")] public static extern bool GetLayeredWindowAttributes(IntPtr h, out uint color, out byte alpha, out uint flags);
@@ -43,6 +44,27 @@ function Start-Panel {
     Wait-PanelState 'metric buttons' { $null -ne (Find-PanelControl 'Hours') }
 }
 
+# Print just the application window. Never capture the desktop or other windows.
+function Save-PanelPreview([string] $name) {
+    if (!$PreviewDirectory) { return }
+    $null = New-Item -ItemType Directory -Path $PreviewDirectory -Force
+    $bounds = $root.Current.BoundingRectangle
+    $bitmap = [System.Drawing.Bitmap]::new([int]$bounds.Width, [int]$bounds.Height, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    try {
+        $dc = $graphics.GetHdc()
+        try { $printed = [PanelTest]::PrintWindow($handle, $dc, 2) }
+        finally { $graphics.ReleaseHdc($dc) }
+        if ($printed) {
+            $path = Join-Path (Resolve-Path $PreviewDirectory) "$name.png"
+            $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+        }
+    } finally {
+        $graphics.Dispose()
+        $bitmap.Dispose()
+    }
+}
+
 function Close-Panel {
     if (!$app.CloseMainWindow() -or !$app.WaitForExit(10000) -or $app.ExitCode -ne 0) {
         throw 'The preview did not close cleanly.'
@@ -56,6 +78,7 @@ function Switch-PanelToggle([string] $id) {
 try {
     Start-Panel
     Wait-PanelState 'default watch time leader' { (Find-PanelControl 'Video').Current.Name -eq 'The Last Signal' }
+    Save-PanelPreview 'Expanded'
     (Find-PanelControl 'Views').GetCurrentPattern([InvokePattern]::Pattern).Invoke()
     Wait-PanelState 'views leader' { (Find-PanelControl 'Video').Current.Name -eq 'Driftwood' }
     if (![PanelTest]::MoveWindow($handle, 40, 45, 640, 405, $true)) { throw 'Window resize failed.' }
@@ -64,6 +87,7 @@ try {
     Wait-PanelState 'topmost style' { ([PanelTest]::GetWindowLongW($handle, -20) -band 8) -ne 0 }
     Switch-PanelToggle 'Compact'
     Wait-PanelState 'compact height' { $root.Current.BoundingRectangle.Height -lt 350 }
+    Save-PanelPreview 'Compact'
     Close-Panel
 
     $saved = Get-Content -Raw -LiteralPath $settings | ConvertFrom-Json
@@ -94,6 +118,7 @@ try {
     Wait-PanelState 'keyboard focus' { [PanelTest]::GetForegroundWindow() -eq $handle }
     [System.Windows.Forms.SendKeys]::SendWait('^1')
     Wait-PanelState 'Ctrl+1 selects subscribers' { (Find-PanelControl 'Video').Current.Name -eq 'The Last Signal' }
+    Save-PanelPreview 'Light'
     Close-Panel
 } catch {
     $log = Join-Path $env:TEMP "CreatorPulse-$($app.Id).log"

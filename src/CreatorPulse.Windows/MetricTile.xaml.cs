@@ -9,7 +9,11 @@ namespace CreatorPulse.WinUI;
 
 public sealed partial class MetricTile : UserControl
 {
-    public MetricTile() => InitializeComponent();
+    public MetricTile()
+    {
+        App.TraceStartup("Loading a metric tile");
+        InitializeComponent();
+    }
 
     public void Render(Button button, ChannelSnapshot snapshot, Metric metric, bool compact)
     {

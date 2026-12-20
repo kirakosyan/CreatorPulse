@@ -12,7 +12,9 @@ public partial class App : Application
     {
         if (Environment.GetEnvironmentVariable("CREATORPULSE_SMOKE_TEST") == "1")
         {
-            UnhandledException += (_, args) => TraceStartup(args.Exception.ToString());
+            DebugSettings.IsXamlResourceReferenceTracingEnabled = true;
+            DebugSettings.XamlResourceReferenceFailed += (_, args) => TraceStartup(args.Message);
+            UnhandledException += (_, args) => TraceStartup(args.Message);
             AppDomain.CurrentDomain.UnhandledException += (_, args) => TraceStartup(args.ExceptionObject.ToString() ?? "Unhandled");
         }
         TraceStartup("Initializing XAML resources");
@@ -54,10 +56,11 @@ public partial class App : Application
                 }
             };
         }
-
         catch (Exception ex)
         {
             TraceStartup(ex.ToString());
+            foreach (var key in ex.Data.Keys)
+                TraceStartup($"{key}: {ex.Data[key]}");
             throw;
         }
 

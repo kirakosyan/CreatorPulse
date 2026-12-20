@@ -24,11 +24,11 @@
                     <SolidColorBrush x:Key="LossInk" Color="#B51A3A" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
-                    <SolidColorBrush x:Key="PanelSurface" Color="{ThemeResource SystemColorWindowColor}" />
-                    <SolidColorBrush x:Key="SecondaryInk" Color="{ThemeResource SystemColorWindowTextColor}" />
-                    <SolidColorBrush x:Key="PulseAccent" Color="{ThemeResource SystemColorHighlightColor}" />
-                    <SolidColorBrush x:Key="GainInk" Color="{ThemeResource SystemColorWindowTextColor}" />
-                    <SolidColorBrush x:Key="LossInk" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="PanelSurface" Color="{StaticResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="SecondaryInk" Color="{StaticResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="PulseAccent" Color="{StaticResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="GainInk" Color="{StaticResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="LossInk" Color="{StaticResource SystemColorWindowTextColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>

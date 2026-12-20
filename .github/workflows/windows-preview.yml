@@ -25,7 +25,15 @@ jobs:
         run: dotnet publish src/CreatorPulse.Windows --configuration Release --output artifacts/windows
       - name: Exercise the desktop panel
         shell: powershell
-        run: ./tests/Windows/Smoke.ps1 -AppPath ./artifacts/windows/CreatorPulse.Windows.exe
+        run: ./tests/Windows/Smoke.ps1 -AppPath ./artifacts/windows/CreatorPulse.Windows.exe -PreviewDirectory artifacts/screens
+      - name: Save panel screenshots
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Panel-screenshots
+          path: artifacts/screens/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Save the tested preview
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
