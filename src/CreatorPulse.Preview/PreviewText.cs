@@ -16,43 +16,21 @@ internal static class PreviewText
 
         var hasMissingData = false;
         output.WriteLine();
-        WriteRow("Subscribers now", snapshot.SubscriberCount?.ToString("N0", culture),
-            snapshot.NetSubscribers?.ToString("+#,##0;−#,##0;0", culture), " net");
-        WriteRow("Views", snapshot.Views?.ToString("N0", culture), Percent(snapshot.ViewsChangePercent, culture));
-        WriteRow("Watch hours", snapshot.WatchHours?.ToString("#,##0.#", culture), Percent(snapshot.HoursChangePercent, culture));
-
-        var (label, unit) = snapshot.SelectedMetric switch
+        foreach (var metric in Enum.GetValues<Metric>())
         {
-            Metric.Subscribers => ("Most subscribers gained", "gained"),
-            Metric.Views => ("Most views", "views"),
-            Metric.Hours => ("Most watch hours", "h"),
-            _ => throw new ArgumentOutOfRangeException(nameof(snapshot))
-        };
-        var leader = snapshot.Leader is { } top
-            ? $"{top.Title} · {top.Value.ToString("#,##0.#", culture)} {unit}"
-            : "Unavailable";
+            var text = MetricText.For(snapshot, metric, culture);
+            var subscribers = metric == Metric.Subscribers;
+            var label = subscribers ? "Subscribers now" : text.Label;
+            hasMissingData |= text.Value is null || (snapshot.Days.HasValue && text.Change is null);
+            var comparison = snapshot.Days is null ? "" : $"  ({text.Change ?? "—"}{(subscribers ? " net" : "")})";
+            output.WriteLine($"{label,-17}{text.Value ?? "—"}{comparison}");
+        }
 
+        var leader = LeaderText.For(snapshot, culture);
         output.WriteLine();
-        output.WriteLine($"{label}   {leader}");
+        output.WriteLine($"{leader.Label}   {leader.Title}{(leader.Value is null ? "" : $" · {leader.Value}")}");
         if (hasMissingData)
             output.WriteLine("— means data is unavailable or the comparison baseline is zero.");
         output.WriteLine("Last synced   {0:g} (local)", snapshot.SyncedAtUtc.ToLocalTime());
-
-        void WriteRow(string name, string? value, string? change, string suffix = "")
-        {
-            hasMissingData |= value is null || (snapshot.Days.HasValue && change is null);
-            var comparison = snapshot.Days is null ? "" : $"  ({change ?? "—"}{suffix})";
-            output.WriteLine($"{name,-17}{value ?? "—"}{comparison}");
-        }
-    }
-
-    private static string? Percent(decimal? value, IFormatProvider culture)
-    {
-        if (value is null)
-            return null;
-
-        var rounded = decimal.Round(value.Value, 1, MidpointRounding.AwayFromZero);
-        var sign = rounded switch { > 0 => "+", < 0 => "−", _ => "" };
-        return sign + (Math.Abs(rounded) / 100m).ToString("P1", culture);
     }
 }
